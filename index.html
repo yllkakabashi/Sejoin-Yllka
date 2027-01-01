@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Meet me in the middle</title>
+<meta name="claude:search" content="A small illustrated quiz game about two people's shared memories. Two characters in cat costumes stand at opposite sides of a pastel meadow with bunting and spicy noodles; each right answer, picked from illustrated postcards, walks them closer and colours a flag, while a wrong one brings up a sad face. When they meet, a gift box opens and a cartoon turtle says thank you. English with Korean. Also: memory quiz, best friend quiz, gift game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:dark;background:#0f3b40;color:#fff3e2;font:17px/1.5 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+h1,h2,b,button{font-family:Jua,"Gowun Dodum",system-ui,sans-serif;font-weight:400}
+p{margin:0}
+#scene{--p:0;--w:clamp(84px,13vw,136px);position:relative;flex:1 0 clamp(290px,46vh,560px);overflow:hidden;background:linear-gradient(#c3eaff,#d3f0ff 45%,#f4fbff 78%)}
+@media(max-width:700px){#scene{flex-basis:clamp(230px,34vh,330px)}}
+#sky,#leaves{position:absolute;inset:0;width:100%;height:100%}
+#land{position:absolute;left:0;bottom:0;width:100%;height:36%}
+#leaves path{animation:fall 5s ease-in-out infinite alternate}
+@keyframes fall{to{translate:14px 16px}}
+#food{position:absolute;left:50%;bottom:1%;height:25%;transform:translateX(-50%)}
+#string{position:absolute;inset:0 0 auto;width:100%;height:30%}
+.lan{position:absolute;width:clamp(28px,4vw,44px);transform:translateX(-50%)}
+.lan path{fill:#fff;opacity:.75;transition:fill .8s,opacity .8s}.lan.on path{fill:var(--c);opacity:1}
+.bead{position:absolute;width:12px;height:12px;border-radius:50%;transform:translate(-50%,-50%)}
+.who{position:absolute;bottom:21%;width:var(--w);transition:left 1.7s ease-in-out,right 1.7s ease-in-out}
+#sad{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;background:#16454ab3;visibility:hidden;opacity:0;transition:opacity .25s,visibility .25s}
+#sad.show{visibility:visible;opacity:1}
+#sad>div{position:relative;margin:0 16px 20px;padding:10px 24px 12px;border-radius:24px;background:#fff8ec;color:#3b1a12;text-align:center}
+#sad>div::after{content:"";position:absolute;left:50%;top:99%;margin-left:-13px;border:13px solid transparent;border-top:17px solid #fff8ec;border-bottom:0}
+#sad b{display:block;font-size:clamp(28px,5vw,42px);line-height:1.15;color:#d2301f}#sad small{font-size:15px}
+#sad i{display:block;height:64%;aspect-ratio:1/1;max-width:90%}#sad i svg{display:block;width:100%;height:100%}
+#sad.show i{animation:no .35s ease-in-out 4}
+@keyframes no{25%{transform:translateX(-7px) rotate(-3deg)}75%{transform:translateX(7px) rotate(3deg)}}
+.who svg{display:block;width:100%;overflow:visible}
+#me{left:calc((1 - var(--p))*3% + var(--p)*(50% - var(--w)*.86))}
+#you{right:calc((1 - var(--p))*3% + var(--p)*(50% - var(--w)*.86))}
+#you svg{transform:scaleX(-1)}
+.who b{display:block;width:max-content;margin:0 auto 4px;padding:1px 12px;border-radius:20px;background:#fff8ec;color:#7c2418;font-size:15px}
+.leg,.arm{transform-box:fill-box;transform-origin:50% 4%}
+.walk .leg,.walk .arm{animation:sw .42s ease-in-out infinite alternate}
+.walk .b{animation-direction:alternate-reverse}
+@keyframes sw{from{transform:rotate(-20deg)}to{transform:rotate(20deg)}}
+.arm.in{transition:transform .6s}.met .arm.in{transform:rotate(-62deg)}
+.heart{position:absolute;left:50%;bottom:calc(20% + var(--w)*2.15);width:30px;fill:#e2372b;opacity:0}
+.met .heart{animation:up 3.4s ease-out infinite}
+@keyframes up{0%{opacity:0;transform:translate(-50%,20px) scale(.5)}25%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),-130px) scale(1.15)}}
+main{flex:none;width:100%;max-width:1000px;margin:auto;padding:22px 16px 20px;text-align:center}
+h1,h2{margin:0;line-height:1.1;font-size:clamp(27px,4.6vw,42px);text-wrap:balance}
+h2{font-size:clamp(23px,3.6vw,34px)}
+.ko{color:#ffc9a0;margin-top:4px}
+#opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0 10px}
+@media(max-width:640px){#opts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+button{cursor:pointer;border:0;font-size:18px;color:#3b1a12}
+button:focus-visible{outline:3px solid #ffe27a;outline-offset:3px}
+.card{display:flex;flex-direction:column;align-items:center;padding:7px 7px 9px;background:#fff8ec;border-radius:10px;transition:transform .2s;line-height:1.2}
+.card:hover:enabled{transform:translateY(-5px) rotate(-1deg)}
+.card svg{display:block;width:100%;border-radius:6px;margin-bottom:7px}
+.card small{display:block;font:14px "Gowun Dodum",sans-serif;color:#7a5548}
+.card:disabled{cursor:default}.card.no{opacity:.42}.card.yes{background:#ffe27a}
+.go{min-height:52px;padding:10px 34px;margin-top:16px;border-radius:30px;background:#e8432e;color:#fff;font-size:21px}
+#say{min-height:1.6em;color:#ffe27a}
+#gift{background:none;padding:0;color:#ffe27a;margin-top:10px}
+#gift svg{display:block;width:140px;margin:auto}
+#bubble{position:relative;width:fit-content;max-width:560px;margin:auto;padding:18px 26px;border-radius:26px;background:#fff8ec;color:#3b1a12}
+#bubble .ko{color:#a5382a}#bubble::after{content:"";position:absolute;left:58%;top:99%;border:15px solid transparent;border-top:20px solid #fff8ec;border-bottom:0}
+#turtle{display:block;width:min(270px,70vw);margin:20px auto 0;animation:bob 1.8s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-7px)}}
+.link{background:none;color:#ffc9a0;min-height:44px;text-decoration:underline;font-size:16px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.met .heart{opacity:1}}
+</style></head><body>
+<div id="scene" aria-hidden="true">
+ <svg id="sky" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMax slice">
+  <g fill="#fff" opacity=".6"><path d="M330 470V420q0-26 26-26t26 26q8-40 42-40t42 40q10-62 54-62t54 62q8-28 34-28t30 30q10-16 28-12t18 24v36z"/></g>
+  <g fill="#fff"><path d="M-10 470V400q6-34 40-34 24 0 32 18 4-62 52-62t52 64q12-26 38-22t28 40q22-4 28 16v50z"/><path d="M1010 470V392q-8-22-30-22-2-50-50-50t-50 58q-14-16-36-10t-24 36q-24-8-36 12t-4 54z"/></g>
+ </svg>
+ <svg id="land" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 12Q26 14 50 28T100 16V100H0z" fill="#f6dcdc"/><path d="M0 48Q30 24 58 26T100 40V100H0z" fill="#a3d3bb"/><path d="M0 84Q40 66 100 82V100H0z" fill="#8cc4a8"/></svg>
+ <svg id="leaves" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMax slice"></svg>
+ <svg id="string" viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0 4Q50 34 100 4" fill="none" stroke="#fff" stroke-width="2.500" vector-effect="non-scaling-stroke"/></svg>
+ <div id="lans"></div>
+ <div id="me" class="who"></div><div id="you" class="who"></div>
+ <svg id="food" viewBox="0 0 250 110">
+  <path d="M30 78H220L246 108H4z" fill="#fff8f0"/><path d="M62 78h32l-10 30H42zM126 78h32l10 30h-42zM190 78h30l26 30h-36z" fill="#f59aa0"/>
+  <g transform="rotate(-7 50 60)"><path d="M18 18h60v74H18z" fill="#23232a"/><path d="M18 18h60v7H18zM18 85h60v7H18z" fill="#3b3b45"/><path d="M48 30q17 14 12 27-3 10-13 10t-13-11q0-8 7-13 0 6 4 6 5-8 3-19z" fill="#e8331f"/><path d="M48 48q8 8 4 14-5 5-9 0-3-6 5-14z" fill="#ffc23d"/><text x="48" y="80" text-anchor="middle" font-family="Jua,sans-serif" font-size="14" textLength="50" lengthAdjust="spacingAndGlyphs" fill="#fff">BULDAK</text></g>
+  <path d="M112 30q-7-8 0-15t0-13M138 28q-7-8 0-15t0-13M164 30q-7-8 0-15t0-13" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <ellipse cx="138" cy="52" rx="46" ry="17" fill="#c92a1c"/><path d="M100 52q10-14 20 0t20 0 20 0 16 0M104 45q10-10 20 0t20 0 24 2M112 59q10-9 20 0t20 0 14 0" stroke="#f0602f" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="146" cy="46" rx="14" ry="8" fill="#fff"/><ellipse cx="147" cy="45" rx="6" ry="4.500" fill="#ffc23d"/><path d="M112 47l7-3M166 54l7-3M126 57l6 2" stroke="#4f9a56" stroke-width="4" stroke-linecap="round"/>
+  <path d="M90 52q48 26 96 0-2 44-30 48h-36q-28-4-30-48z" fill="#2b2c36"/><path d="M90 52q48 26 96 0l-1 8q-47 24-94 0z" fill="#e8432e"/>
+  <path d="M172 44 226 14M178 49 232 22" stroke="#8d4a2c" stroke-width="4.500" stroke-linecap="round"/>
+  <text x="138" y="92" text-anchor="middle" font-family="Jua,sans-serif" font-size="15" fill="#fff8f0">불닭</text>
+ </svg>
+ <div id="hearts"></div>
+ <div id="sad"><div><b lang="sq">Si nuk e di ??</b><small>How do you not know?? · <span lang="ko">어떻게 몰라??</span></small></div><i></i></div>
+</div>
+<main id="ui" aria-live="polite"></main>
+<script>{
+/* ---------- EDIT HERE: names, looks, questions, gift ---------- */
+const NAMES={me:'Yllka',you:'Seojin'};
+const LOOK={
+ me:{skin:'#f3c9a8',shade:'#dfa684',hair:'#3b231b',hair2:'#6b3a26',style:'curly',eye:'#5f9a5b',lip:'#c4586a',fur:'#929bab',fur2:'#747d8f',belly:'#f4f1ec',mark:'#5b6375',collar:'#e8432e'},
+ you:{skin:'#f9dcc2',shade:'#e8ba9b',hair:'#2a1a17',hair2:'#4a2d25',style:'straight',eye:'#5b3420',lip:'#d2606a',fur:'#2b2c36',fur2:'#1a1b22',belly:'#fff8f0',collar:'#f58f9a'}
+};
+// ok: index of the right card. Card: [picture, English, Korean (optional)]
+const QS=[
+ {q:'Where did we first meet?',ko:'우리는 어디서 처음 만났을까?',ok:2,hint:'Somewhere you would wear trainers.',o:[['library','In the library','도서관'],['cafe','At a café','카페'],['field','At the university sports field','대학교 운동장'],['train','At the train station','기차역']]},
+ {q:'Who introduced the two of us?',ko:'누가 우리 둘을 소개해 줬을까?',ok:1,hint:'This name comes back later in the game.',o:[['pM','Manthan'],['pO','Obaida'],['pH','Harneet'],['pD','Doohyon']]},
+ {q:'In which city did we spend a night by the river because there was no train?',ko:'기차가 없어서 강가에서 밤을 보낸 도시는?',ok:3,hint:'Look for the skyscrapers.',o:[['berlin','Berlin','베를린'],['koeln','Cologne','쾰른'],['heidel','Heidelberg','하이델베르크'],['frankfurt','Frankfurt','프랑크푸르트']]},
+ {q:'How did we travel to get the strawberries?',ko:'딸기 가지러 갈 때 뭐 타고 갔지?',ok:0,hint:'Four wheels and no ticket.',o:[['car','By car','자동차'],['bus','By bus','버스'],['bike','By bike','자전거'],['train','By train','기차']]},
+ {q:'Which drink did we buy together at the party near your place?',ko:'너희 집 근처 파티에서 우리가 같이 산 술은?',ok:2,hint:'Small and fruity.',o:[['beer','Beer','맥주'],['wine','White wine','화이트 와인'],['shot','Berentzen Smoothie Shot','베렌첸 스무디 샷'],['cola','Cola','콜라']]},
+ {q:'Who fell into the water with their clothes on?',ko:'옷 입은 채로 물에 빠진 사람은?',ok:1,hint:'You saw this name in question two.',yes:'Hahahaha, yes! Obaida, clothes and all. 정답!',o:[['wY','Yllka'],['wO','Obaida'],['wH','Harneet'],['wY2','Yllka 2']]}
+];
+const GIFT={text:'Thank you for being my friend',ko:'내 친구가 되어 줘서 고마워',from:'Yllka'};
+/* ---------------------------------------------------------------- */
+const $=s=>document.querySelector(s),ui=$('#ui'),sc=$('#scene');
+const person=(L,sad)=>{
+ const cu=L.style=='curly',ring=(a,f)=>a.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`).join('');
+ const back=cu?ring([[38,26,19],[60,18,19],[84,26,17],[24,46,16],[98,46,14],[17,66,15],[103,66,13],[14,87,15],[105,86,13],[17,107,14],[102,106,13],[26,122,12],[94,121,11],[36,100,20],[84,100,20]],L.hair)+ring([[13,92,8],[21,114,9],[106,92,7],[99,113,8],[28,127,6],[92,126,6]],L.hair2)
+  :`<path d="M25 52Q20 9 60 8T97 52L101 122Q92 128 82 126L40 126Q28 128 19 122z" fill="${L.hair}"/><path d="M24 70 21 120M30 84 29 124M97 72 98 121" stroke="${L.hair2}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+ const front=cu?`<path d="M27 62Q18 20 56 14 96 8 96 58 90 38 70 28 54 44 36 46 30 52 27 62z" fill="${L.hair}"/>`+ring([[28,54,8],[25,68,8],[26,82,7],[95,56,6],[97,69,6]],L.hair)+`<path d="M36 36q10-12 24-13M24 62q-5 7 1 13M77 24q9 6 12 16" stroke="${L.hair2}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`
+  :`<path d="M27 66Q20 14 62 12 100 12 95 66 94 42 72 24 52 32 36 46 30 54 27 66z" fill="${L.hair}"/><path d="M68 22Q46 28 34 44M76 24q12 8 16 22" stroke="${L.hair2}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+ const paw=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${L.belly}"/>`;
+ const arm=(x,c)=>`<g class="arm ${c}"><path d="M${x-1} 111h17q5 30 2 52h-18q-5-26-1-52z" fill="${c=='b'?L.fur2:L.fur}"/>${L.mark&&c!='b'?`<path d="M${x+6} 128h10M${x+7} 138h10M${x+7} 148h10" stroke="${L.mark}" stroke-width="3.5" stroke-linecap="round"/>`:''}${paw(x+8,166,9.5)}<path d="M${x+5} 169v5M${x+11} 169v5" stroke="#d9a79b" stroke-width="1.6" stroke-linecap="round"/></g>`;
+ const leg=(x,c)=>`<g class="leg ${c}"><path d="M${x-1} 170h21v46h-21z" fill="${c?L.fur2:L.fur}"/><path d="M${x-2} 226q-2-14 11-14 19 0 20 14z" fill="${L.belly}"/><path d="M${x+15} 219v6M${x+21} 220v5" stroke="#d9a79b" stroke-width="1.6" stroke-linecap="round"/></g>`;
+ const tail=`<path class="tail" d="M36 176Q4 184 4 156T14 128" stroke="${L.fur2}" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M6 142Q7 134 14 128" stroke="${L.belly}" stroke-width="11" fill="none" stroke-linecap="round"/>`;
+ const ears=`<path d="M27 30Q22 4 30-7 46-2 53 12 38 16 27 30z" fill="${L.fur}"/><path d="M32 20Q29 6 33 1 41 5 46 11 38 13 32 20z" fill="#f5a3a8"/><path d="M70 11Q78-3 93-7 101 6 95 31 85 16 70 11z" fill="${L.fur}"/><path d="M77 10Q84 3 90 1 94 8 91 20 85 13 77 10z" fill="#f5a3a8"/>`;
+ const fuzz=`<ellipse cx="62" cy="148" rx="17" ry="27" fill="${L.belly}"/>${L.mark?`<path d="M35 128h9M33 142h9M32 156h9M87 128h-7M88 142h-7M89 156h-7" stroke="${L.mark}" stroke-width="4" stroke-linecap="round"/>`:''}<path d="M45 105q16 11 33 0" stroke="${L.collar}" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="62" cy="115" r="5.5" fill="#ffd24d"/><path d="M62 115v4M58 114h8" stroke="#8a5a14" stroke-width="1.5"/>`;
+ const whisk='<path d="M44 76 27 73M44 80 28 82M84 76l16-3M84 80l15 2" stroke="#6b4a40" stroke-width="1.4" stroke-linecap="round"/>';
+ const eye=x=>`<ellipse cx="${x}" cy="62" rx="6.6" ry="6.4" fill="#fff"/><circle cx="${x+1}" cy="62" r="4.9" fill="${L.eye}"/><circle cx="${x+1}" cy="62" r="2.5" fill="#1d100d"/><circle cx="${x+2.6}" cy="60" r="1.5" fill="#fff"/><path d="M${x-7.5} 60q7-9 14.5-1" stroke="#2a1713" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+ return `<svg viewBox="${sad=='big'?'-4 -12 130 130':'0 0 120 228'}">${tail}${back}${arm(24,'b')}${leg(39,'b')}${leg(61,'')}<path d="M36 106Q60 98 84 106L90 184Q60 192 30 184z" fill="${L.fur}"/><path d="M36 106 30 184Q36 187 43 188L45 104z" fill="${L.fur2}"/><path d="M50 92h21v10q-10 11-21 0z" fill="${L.shade}"/>${fuzz}<ellipse cx="61" cy="58" rx="33" ry="36" fill="${L.skin}"/>${front}${ears}${eye(50)}${eye(78)}<path d="${sad?'M41 52q7-7 16-9M71 43q8 2 15 9':'M42 50q8-5 15-1M71 49q7-4 14 1'}" stroke="${L.hair}" stroke-width="2.800" fill="none" stroke-linecap="round"/><path d="M66 68q4 4-1 5" stroke="${L.shade}" stroke-width="2.200" fill="none" stroke-linecap="round"/><circle cx="42" cy="75" r="5.500" fill="#f08a72" opacity=".5"/><circle cx="87" cy="75" r="4.500" fill="#f08a72" opacity=".5"/>${whisk}${sad?`<path d="M56 86q8-10 17 0" stroke="${L.lip}" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M47 69q-6 9 0 11 6-2 0-11zM82 69q-5 8 0 10 5-2 0-10z" fill="#62bdea"/>`:`<path d="M56 80q9 9 17 0-9 3-17 0z" fill="${L.lip}" stroke="${L.lip}" stroke-width="2.2" stroke-linejoin="round"/>`}${arm(78,'in')}</svg>`};
+const P=(d,f)=>`<path d="${d}" fill="${f}"/>`,C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+const tree=(sky,gr,a,b)=>P('M0 0h160v100H0z',sky)+P('M0 78Q80 62 160 80V100H0z',gr)+P('M75 50h10l3 30H72z','#7a4030')+C(62,42,20,a)+C(98,42,20,b)+C(80,28,22,a)+C(84,48,15,b);
+const plate=P('M0 0h160v100H0z','#f3a27e')+P('M0 70h160v30H0z','#c9614c');
+const who=(c,l,wet)=>P('M0 0h160v100H0z',wet?'#a9dfe2':'#ffd9ae')+(wet?'':C(80,50,46,'#ffe9cc'))+P('M42 100Q44 64 80 64t38 36z',c)+C(80,38,23,'#8a4a3a')+`<text x="80" y="47" text-anchor="middle" font-family="Jua,sans-serif" font-size="24" fill="#fff8ec">${l}</text>`+(wet?P('M0 74q20-9 40 0t40 0 40 0 40 0V100H0z','#2c9aa0')+P('M0 86q20-7 40 0t40 0 40 0 40 0V100H0z','#1f7a80')+P('M38 66q-10-12-4-22 8 10 4 22zM24 72q-12-4-14-14 12 2 14 14zM122 66q10-12 4-22-8 10-4 22zM136 72q12-4 14-14-12 2-14 14z','#fff'):'');
+const sky=c=>P('M0 0h160v100H0z',c),river=P('M0 80h160v20H0z','#2c8d96')+P('M14 88h30v3H14zM70 92h36v3H70zM116 86h28v3h-28z','#8fd0d2');
+const glass=plate;
+const ART={
+ cafe:P('M0 0h160v100H0z','#f6c79a')+P('M0 76h160v24H0z','#a5483a')+P('M48 38h56v24q0 20-20 20H68q-20 0-20-20z','#fffaf0')+P('M88 38h16v24q0 20-20 20z','#ecd3ba')+P('M104 44q20 0 18 14t-22 12v-7q13 0 14-6t-10-6z','#ecd3ba')+P('M52 38h48v5H52z','#6b3423')+P('M64 30q-7-8 0-14 6-5 1-11 10 7 4 14-5 5 0 11zM84 30q-7-8 0-14 6-5 1-11 10 7 4 14-5 5 0 11z','#fff3e2'),
+ train:P('M0 0h160v100H0z','#f7b48c')+P('M0 84h160v16H0z','#5b4a4a')+P('M0 28h104q34 4 40 40v16H0z','#fffaf0')+P('M0 64h144v10H0z','#d8392c')+P('M8 38h22v18H8zM38 38h22v18H38zM68 38h22v18H68zM100 38q22 2 29 18h-29z','#27464f'),
+ library:sky('#8d4a33')+P('M10 8h140v5H10zM10 48h140v5H10zM10 90h140v5H10z','#5c2a1c')+[[14,0,'#e8432e'],[26,4,'#f4b63c'],[36,0,'#2c9aa0'],[50,6,'#fff3e2'],[60,2,'#5a9b52'],[74,0,'#e8432e'],[84,5,'#8fd0d2'],[98,0,'#f4b63c'],[108,3,'#fff3e2'],[122,0,'#1f6f78'],[134,5,'#f08a5d']].map(([x,d,f],i,a)=>P(`M${x} ${16+d}h9v${32-d}h-9z`,f)+P(`M${x} ${58+d}h9v${32-d}h-9z`,a[10-i][2])).join(''),
+ field:sky('#a9dcea')+P('M0 40q40-16 80-6t80-2v20H0z','#3c8a58')+P('M0 48h160v52H0z','#5fae5a')+P('M0 62h160v12H0zM0 86h160v14H0z','#6fbd66')+P('M0 84Q80 66 160 84v5Q80 71 0 89z','#fff')+`<path d="M48 70V28h64v42M48 38h64M48 50h64M48 60h64M60 28v42M73 28v42M86 28v42M99 28v42" stroke="#fff" stroke-width="1" fill="none" opacity=".8"/><path d="M48 70V28h64v42" stroke="#fff" stroke-width="4" fill="none"/>`+C(122,82,10,'#fff')+P('M122 76l6 4-2 7h-8l-2-7z','#26343a'),
+ berlin:sky('#ffc89a')+P('M77 6h4v30h-4z','#8a4a44')+C(79,38,10,'#dfe7e8')+P('M76 46h6l4 38H72z','#9fb0b3')+P('M0 56h28v28H0zM32 48h26v36H32zM104 52h24v32h-24zM132 60h28v24h-28z','#b9584f')+river,
+ koeln:sky('#bcd9e4')+P('M50 84V40L62 6l12 34v6h12v-6L98 6l12 34v44z','#4b5a61')+P('M74 46l6-10 6 10v38H74z','#36444a')+P('M58 46h8v16h-8zM94 46h8v16h-8zM76 66q4-8 8 0v18h-8z','#ffd36b')+P('M110 56h34v28h-34z','#5d6e75')+river,
+ heidel:sky('#ffd9ae')+P('M0 84Q30 30 90 34T160 62v22z','#3f8a55')+P('M54 30h58v22H54zM48 22h14v30H48zM104 18h14v34h-14z','#c9614c')+P('M60 36h6v8h-6zM74 36h6v8h-6zM88 36h6v8h-6z','#6b2a22')+river+P('M0 68h160v8H0zM14 74h10v14H14zM50 74h10v14H50zM88 74h10v14H88zM126 74h10v14h-10z','#a5483a'),
+ frankfurt:sky('#244a63')+C(20,20,9,'#fff1c4')+P('M26 44h20v40H26zM52 28h18v56H52zM100 36h20v48h-20zM126 50h24v34h-24z','#3f7488')+P('M76 18h18v66H76zM84 4h3v14h-3z','#17303f')+P('M52 28l9-12 9 12z','#3f7488')+P('M56 36h4v6h-4zM63 48h4v6h-4zM80 26h4v6h-4zM87 38h4v6h-4zM80 52h4v6h-4zM105 44h4v6h-4zM112 58h4v6h-4zM31 52h4v6h-4zM39 64h4v6h-4zM132 58h4v6h-4zM141 68h4v6h-4z','#ffd36b')+river,
+ car:sky('#bfe3d2')+P('M0 68h160v32H0z','#68a85e')+P('M0 80h160v20H0z','#5b5358')+P('M18 78V58q0-6 10-8l14-3 14-18q3-4 9-4h32q6 0 10 4l16 18 14 3q8 2 8 10v18z','#e8432e')+P('M49 47l11-15q2-2 5-2h12v17zM83 30h13q3 0 5 2l13 15H83z','#cfeaf0')+C(46,78,12,'#26282e')+C(46,78,5,'#dfe3e4')+C(120,78,12,'#26282e')+C(120,78,5,'#dfe3e4')+P('M138 56h7v7h-7z','#ffe27a'),
+ bus:sky('#ffdf9e')+P('M0 82h160v18H0z','#5b5358')+P('M16 24q0-8 8-8h112q8 0 8 8v58H16z','#f4a63a')+P('M24 26h22v24H24zM52 26h22v24H52zM80 26h22v24H80zM110 26h26v48h-26z','#27464f')+P('M16 58h90v6H16z','#fff8ec')+C(44,82,11,'#26282e')+C(44,82,4,'#dfe3e4')+C(112,82,11,'#26282e')+C(112,82,4,'#dfe3e4'),
+ bike:sky('#9fd8d3')+P('M0 84h160v16H0z','#68a85e')+'<g fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="48" cy="66" r="21" stroke="#26343a" stroke-width="4"/><circle cx="114" cy="66" r="21" stroke="#26343a" stroke-width="4"/><path d="M48 66 64 36h38L78 66zM78 66 60 28M114 66 100 24h12" stroke="#e8432e" stroke-width="5"/><path d="M52 27h17" stroke="#6b3423" stroke-width="6"/></g>',
+ beer:glass+P('M104 42h10q12 0 12 18t-12 18h-10v-8h8q5 0 5-10t-5-10h-8z','#fff3e2')+P('M54 32h50v56H54z','#f4b63c')+P('M62 42h6v38h-6zM76 42h6v38h-6zM90 42h6v38h-6z','#d9902a')+C(62,30,11,'#fff8ec')+C(79,25,13,'#fff8ec')+C(96,30,11,'#fff8ec'),
+ wine:glass+P('M58 14h44q4 42-22 44-26-2-22-44z','#fff8ec')+P('M58 30h44q-1 26-22 28-21-2-22-28z','#f0dc7a')+P('M77 57h6v26h-6zM62 83h36v5H62z','#fff8ec'),
+ shot:glass+[[34,'#f58f3a','#ffc36b'],[69,'#e0435a','#ff8fa0'],[104,'#f4b63c','#ffe08a']].map(([x,a,b])=>P(`M${x+7} 14h10v10h-10z`,'#fff8ec')+P(`M${x+6} 24h12q0 9 6 14v46q0 4-4 4H${x+4}q-4 0-4-4V38q6-5 6-14z`,a)+P(`M${x} 50h24v22H${x}z`,'#fff8ec')+C(x+12,61,7,b)).join(''),
+ cola:glass+P('M54 20h52l-7 68H61z','#fff8ec')+P('M57 32h46l-5 52H62z','#5a2418')+P('M66 38h12v12H66zM82 46h12v12H82z','#b98d78')+P('M84 30 94 4h8l-2 4h-4L89 30z','#e8432e'),
+ pM:who('#2c9aa0','M'),pO:who('#e8742e','O'),pH:who('#a5382a','H'),pD:who('#3f7488','D'),
+ wY:who('#6a1f38','Y',1),wO:who('#e8742e','O',1),wH:who('#a5382a','H',1),wY2:who('#8a3b57','Y2',1)
+};
+const berry='<path d="M12 23Q1 17 2 9 5 4 12 7 19 4 22 9 23 17 12 23z" fill="#e2372b"/><path d="M4 7q4-4 7-3l1-3 1 3q4-1 7 3-5 2-8 1-3 1-8-1z" fill="#3c8a4a"/><path d="M7 11h1.500v2H7zM12 11h1.500v2H12zM16.500 11H18v2h-1.500zM9.500 15.500H11v2H9.500zM14 15.500h1.500v2H14z" fill="#ffe9b0"/>';
+const turtle=`<svg id="turtle" viewBox="0 0 300 190" aria-label="A smiling cartoon turtle holding a strawberry" role="img"><ellipse cx="146" cy="180" rx="118" ry="8" fill="#0a2c30"/>${P('M34 140Q12 140 8 154 26 160 44 152z','#7cc06a')+P('M62 138h38v30q0 10-12 10H70q-10 0-10-10zM158 138h38v30q0 10-12 10h-16q-12 0-12-10z','#63a955')+P('M172 128Q196 130 204 92L244 104Q240 156 184 158z','#7cc06a')}<ellipse cx="228" cy="74" rx="45" ry="43" fill="#8fd07b"/>${P('M30 142Q34 50 116 46T202 142Q116 160 30 142z','#c8742f')+P('M30 142Q34 50 80 50 50 84 52 146z','#a65a22')+P('M92 66h46l16 30-20 30H96L76 96z','#eba04b')+P('M66 78l20-12-14 28-22 10q4-16 16-26zM148 62q24 10 34 34l-22-2zM78 104l14 24-38 2q-4-10-4-16zM160 102l26 2 4 26-50-2z','#eba04b')+P('M24 138Q116 160 208 138q6 12-6 16-86 16-172 0-12-4-6-16z','#f5d08a')}<circle cx="214" cy="68" r="11" fill="#fff"/><circle cx="246" cy="68" r="11" fill="#fff"/><circle cx="216" cy="69" r="7.500" fill="#2a1713"/><circle cx="247" cy="69" r="7.500" fill="#2a1713"/><circle cx="219" cy="66" r="2.600" fill="#fff"/><circle cx="250" cy="66" r="2.600" fill="#fff"/><circle cx="200" cy="86" r="7" fill="#f58f8a" opacity=".7"/><circle cx="260" cy="86" r="7" fill="#f58f8a" opacity=".7"/><path d="M218 88q12 13 25 0" stroke="#2f5d33" stroke-width="4" fill="none" stroke-linecap="round"/><g transform="translate(232 112) scale(1.900)">${berry}</g><path d="M190 128q26 16 48 8" stroke="#7cc06a" stroke-width="15" fill="none" stroke-linecap="round"/></svg>`;
+const art=k=>`<svg viewBox="0 0 160 100" aria-hidden="true">${ART[k]}</svg>`;
+const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+$('#me').innerHTML=`<b>${esc(NAMES.me)}</b>`+person(LOOK.me);$('#you').innerHTML=`<b>${esc(NAMES.you)}</b>`+person(LOOK.you);
+const FC=['#a6cf5b','#2f8fd6','#ffa63d','#f58f9a'],yy=t=>4+2*t*(1-t)*30;
+$('#lans').innerHTML=QS.map((_,i)=>{const t=(i+1)/(QS.length+1);return `<svg class="lan" viewBox="0 0 40 50" style="--c:${FC[i%4]};left:${t*100}%;top:${yy(t)}%"><path d="${i%2?'M2 0h36L20 46z':'M4 0h32v46L20 32 4 46z'}"/></svg>`}).join('')+[...QS,0].map((_,i)=>{const t=(i+.5)/(QS.length+1);return `<span class="bead" style="background:${i%2?'#ffa63d':'#fff'};left:${t*100}%;top:${yy(t)}%"></span>`}).join('');
+$('#leaves').innerHTML=[[60,300,30],[95,425,-50],[180,440,-20],[150,478,40],[325,492,10],[352,450,5],[300,535,0],[455,484,-15],[515,460,45],[690,532,-20],[705,495,10],[765,455,15],[800,530,10],[855,488,-45],[880,425,-50],[940,500,45],[950,370,-15],[640,390,30],[400,360,-30],[250,350,20]].map(([x,y,a],i)=>`<path d="M-11 0Q0-10 11 0 0 10-11 0z" transform="translate(${x} ${y}) rotate(${a})" fill="${['#a6cf5b','#ffc21f','#f7a593','#33b1a8','#2f8fd6'][i%5]}" style="animation-delay:-${i*.7}s"/>`).join('');
+$('#hearts').innerHTML=[-60,10,55,-20].map((x,i)=>`<svg class="heart" viewBox="0 0 24 24" style="--x:${x}px;animation-delay:${i*.8}s">${berry}</svg>`).join('');
+let S={at:-1,open:false},T;
+const stage=()=>{const n=Math.max(0,S.at);sc.style.setProperty('--p',n/QS.length);document.querySelectorAll('.lan').forEach((e,i)=>e.classList.toggle('on',i<n));sc.classList.toggle('met',n==QS.length)};
+let M;const mood=s=>{clearTimeout(M);$('#me svg').outerHTML=person(LOOK.me,s);$('#sad').classList.toggle('show',s);if(s)M=setTimeout(()=>mood(false),3200)};
+$('#sad i').innerHTML=person(LOOK.me,'big');$('#sad').onclick=()=>mood(false);
+const draw=()=>{
+ stage();
+ if(S.at<0){
+  ui.innerHTML=`<h1>Meet me in the middle</h1><p class="ko" lang="ko">가운데에서 만나자</p><p style="margin-top:8px">${QS.length} questions about us. Every right answer brings us closer, and a gift is waiting in the middle.</p><button class="go" id="start">Start · 시작</button>`;
+  $('#start').onclick=()=>{S.at=0;draw()};
+ }else if(S.at<QS.length){
+  const Q=QS[S.at];
+  ui.innerHTML=`<h2>${esc(Q.q)}</h2><p class="ko" lang="ko">${esc(Q.ko)}</p><div id="opts">${Q.o.map(o=>`<button class="card">${art(o[0])}${esc(o[1])}${o[2]?`<small lang="ko">${esc(o[2])}</small>`:''}</button>`).join('')}</div><p id="say">Question ${S.at+1} of ${QS.length}</p>`;
+  const cs=[...document.querySelectorAll('.card')];
+  cs.forEach((c,i)=>c.onclick=()=>{
+   if(Q.ok!=='any'&&i!==Q.ok){c.disabled=true;c.classList.add('no');$('#say').textContent='Si nuk e di ?? Hint: '+Q.hint;mood(true);return}
+   mood(false);
+   cs.forEach(x=>x.disabled=true);c.classList.add('yes');$('#say').textContent=Q.yes||'Yes! One step closer. 정답!';
+   S.at++;stage();sc.classList.add('walk');clearTimeout(T);
+   T=setTimeout(()=>{sc.classList.remove('walk');T=setTimeout(draw,500)},1700);
+  });
+ }else if(!S.open){
+  ui.innerHTML=`<h2>We found each other</h2><p class="ko" lang="ko">드디어 만났다!</p><button id="gift"><svg viewBox="0 0 140 120" aria-hidden="true">${P('M20 52h100v62H20z','#e8432e')+P('M88 52h32v62H88z','#bd2f20')+P('M12 34h116v22H12z','#f4604a')+P('M62 34h16v80H62z','#ffe27a')+P('M70 34Q30 30 36 12 48-4 70 34 92-4 104 12 110 30 70 34z','#ffe27a')+P('M70 32Q44 26 46 15 54 8 70 32 86 8 94 15 96 26 70 32z','#d9a93a')}</svg>Open your gift · 선물 열기</button>`;
+  $('#gift').onclick=()=>{S.open=true;draw()};
+ }else{
+  ui.innerHTML=`<div id="bubble"><h2>${esc(GIFT.text)}</h2><p class="ko" lang="ko">${esc(GIFT.ko)}</p><p>${esc(GIFT.from)}</p></div>${turtle}<div><button class="link" id="again">Play again · 다시 하기</button></div>`;
+  $('#again').onclick=()=>{S={at:-1,open:false};draw()};
+ }
+};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+const boot=d=>{if(d&&Number.isInteger(d.at)&&d.at<=QS.length)S={at:d.at,open:!!d.open};draw()};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}</script></body></html>
